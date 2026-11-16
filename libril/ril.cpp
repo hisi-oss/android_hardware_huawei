@@ -123,7 +123,10 @@ extern "C" void RIL_onRequestComplete(RIL_Token t, RIL_Errno e, void* response,
     if (request != -1) {
         switch (request) {
             case RIL_REQUEST_SIGNAL_STRENGTH:
-                responselen = fixSignalStrength(response);
+                if (e == RIL_E_SUCCESS && response &&
+                    responselen == sizeof(RIL_SignalStrength_v10)) {
+                    fixSignalStrength(response);
+                }
                 break;
         }
     }
@@ -145,7 +148,9 @@ extern "C" void RIL_onUnsolicitedResponse(int unsolResponse, const void* data, s
 
     switch (unsolResponse) {
         case RIL_UNSOL_SIGNAL_STRENGTH:
-            datalen = fixSignalStrength(data);
+            if (datalen == sizeof(RIL_SignalStrength_v10)) {
+                fixSignalStrength(data);
+            }
             break;
     }
 
