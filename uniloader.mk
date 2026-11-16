@@ -11,6 +11,14 @@ UNILOADER_DTBS := $(patsubst $(UNILOADER_DTS_DIR)/%.dts,$(UNILOADER_DTB_DIR)/%.d
     $(sort $(wildcard $(UNILOADER_DTS_DIR)/*/boards/*.dts)))
 
 UNILOADER_MAKE := $(abspath prebuilts/build-tools/$(HOST_PREBUILT_TAG)/bin/make)
+ifeq ($(BOARD_UNILOADER_EMBEDS_RAMDISK),true)
+UNILOADER_DEFCONFIG := kirin970_emui9_defconfig
+UNILOADER_RAMDISK := $(BUILT_RAMDISK_TARGET)
+else
+UNILOADER_DEFCONFIG := kirin970_defconfig
+UNILOADER_RAMDISK :=
+endif
+
 UNILOADER_CROSS_COMPILE := $(abspath \
     prebuilts/gcc/$(HOST_PREBUILT_TAG)/aarch64/aarch64-linux-android-4.9/bin/aarch64-linux-android-)
 UNILOADER_BUILD_FLAGS := \
@@ -39,17 +47,19 @@ UNILOADER_INPUTS += \
 # Kbuild produces Image alongside the configured compressed kernel image.
 $(UNILOADER_KERNEL_DIR)/$(BOARD_KERNEL_IMAGE_NAME): .KATI_IMPLICIT_OUTPUTS += $(UNILOADER_KERNEL)
 
-$(UNILOADER_IMAGE): $(INSTALLED_KERNEL_TARGET) $(UNILOADER_KERNEL) $(DTC) $(UNILOADER_INPUTS)
+$(UNILOADER_IMAGE): $(INSTALLED_KERNEL_TARGET) $(UNILOADER_KERNEL) $(DTC) $(UNILOADER_INPUTS) \
+    $(UNILOADER_RAMDISK)
 	$(call pretty,"Target Kirin970 uniLoader: $@")
 	$(call make-kernel-target,dtbs)
 	$(hide) mkdir -p $(UNILOADER_OUT)
 	$(hide) python3 $(UNILOADER_SRC)/scripts/pack-kirin970-dtbs.py \
 	    --output $(UNILOADER_OUT)/dtbs.bundle $(UNILOADER_DTBS)
 	$(hide) $(UNILOADER_MAKE) -C $(UNILOADER_SRC) \
-	    O=$(abspath $(UNILOADER_OUT)) $(UNILOADER_BUILD_FLAGS) kirin970_defconfig
+	    O=$(abspath $(UNILOADER_OUT)) $(UNILOADER_BUILD_FLAGS) $(UNILOADER_DEFCONFIG)
 	$(hide) $(UNILOADER_MAKE) -C $(UNILOADER_SRC) \
 	    O=$(abspath $(UNILOADER_OUT)) $(UNILOADER_BUILD_FLAGS) \
 	    KERNEL_PATH=$(abspath $(UNILOADER_KERNEL)) \
-	    DT_PATH=$(abspath $(UNILOADER_OUT)/dtbs.bundle)
+	    DT_PATH=$(abspath $(UNILOADER_OUT)/dtbs.bundle) \
+	    $(if $(UNILOADER_RAMDISK),RAMDISK_PATH=$(abspath $(UNILOADER_RAMDISK)))
 
 HW_BOOT_KERNEL := $(UNILOADER_IMAGE)
