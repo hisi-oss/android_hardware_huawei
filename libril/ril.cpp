@@ -101,6 +101,16 @@ static size_t fixSignalStrength(const void* response) {
 }
 
 // This is required by libreference-ril
+// Huawei's extended payload carries the GSM RSSI in dBm instead of ASU
+static void fixGsmSignalStrength(const void* response, size_t responselen) {
+    RIL_GW_SignalStrength* gw = (RIL_GW_SignalStrength*)response;
+
+    if (responselen > sizeof(RIL_SignalStrength_v10) && gw->signalStrength >= -113 &&
+        gw->signalStrength <= -51) {
+        gw->signalStrength = (gw->signalStrength + 113) / 2;
+    }
+}
+
 extern "C" char* requestToString(int request) {
     auto orig_RIL_requestToString = reinterpret_cast<char* (*)(int)>(dlsym(RTLD_NEXT, __func__));
     return orig_RIL_requestToString(request);
@@ -123,9 +133,11 @@ extern "C" void RIL_onRequestComplete(RIL_Token t, RIL_Errno e, void* response,
     if (request != -1) {
         switch (request) {
             case RIL_REQUEST_SIGNAL_STRENGTH:
-                if (e == RIL_E_SUCCESS && response &&
-                    responselen == sizeof(RIL_SignalStrength_v10)) {
-                    fixSignalStrength(response);
+                if (e == RIL_E_SUCCESS && response) {
+                    if (responselen == sizeof(RIL_SignalStrength_v10)) {
+                        fixSignalStrength(response);
+                    }
+                    fixGsmSignalStrength(response, responselen);
                 }
                 break;
         }
@@ -151,6 +163,7 @@ extern "C" void RIL_onUnsolicitedResponse(int unsolResponse, const void* data, s
             if (datalen == sizeof(RIL_SignalStrength_v10)) {
                 fixSignalStrength(data);
             }
+            fixGsmSignalStrength(data, datalen);
             break;
     }
 
