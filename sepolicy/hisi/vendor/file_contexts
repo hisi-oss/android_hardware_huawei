@@ -50,6 +50,7 @@
 
 # Health
 /vendor/bin/hw/android\.hardware\.health-service\.huawei u:object_r:hal_health_default_exec:s0
+/vendor/bin/hw/vendor\.lineage\.health-service\.huawei u:object_r:hal_lineage_health_default_exec:s0
 
 # HW factory interface
 /vendor/bin/hw/vendor\.huawei\.hardware\.hwfactoryinterface@1\.1-service u:object_r:vendor_hal_hisi_hwfactoryinterface_default_exec:s0
