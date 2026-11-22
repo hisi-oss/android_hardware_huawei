@@ -1,0 +1,1 @@
+genfscon sysfs /devices/virtual/graphics/fb0/lcd_color_temperature u:object_r:sysfs_livedisplay_tuneable:s0
