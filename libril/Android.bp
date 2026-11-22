@@ -1,0 +1,14 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_library_shared {
+    name: "libril_shim",
+    vendor: true,
+    srcs: ["ril.cpp"],
+    header_libs: ["ril_headers"],
+    shared_libs: ["liblog"],
+    cflags: ["-DLOG_TAG=\"libril-shim\""],
+    ldflags: ["-Wl,-z,global"],
+}
