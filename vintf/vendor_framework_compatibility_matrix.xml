@@ -6,6 +6,7 @@
     <hal format="hidl" optional="true">
         <name>android.hardware.audio</name>
         <version>5.0</version>
+        <version>7.0-1</version>
         <interface>
             <name>IDevicesFactory</name>
             <instance>default</instance>
@@ -14,6 +15,7 @@
     <hal format="hidl" optional="true">
         <name>android.hardware.audio.effect</name>
         <version>5.0</version>
+        <version>7.0</version>
         <interface>
             <name>IEffectsFactory</name>
             <instance>default</instance>
