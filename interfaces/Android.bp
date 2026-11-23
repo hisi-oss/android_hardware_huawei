@@ -270,6 +270,7 @@ prebuilt_hidl_interfaces {
         "vendor.huawei.hardware.radio@2.0::IRadio",
         "vendor.huawei.hardware.radio.chr@1.0::IRadioChr",
         "vendor.huawei.hardware.radio.deprecated@1.0::IOemHook",
+        "vendor.huawei.hardware.radio.ims@1.2::IRadioIms",
         "vendor.huawei.hardware.radio.ims@2.0::IRadioIms",
     ],
 }
