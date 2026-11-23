@@ -6,9 +6,18 @@
 cc_library_shared {
     name: "libril_shim",
     vendor: true,
-    srcs: ["ril.cpp"],
+    srcs: [
+        "radio_response.cpp",
+        "ril.cpp",
+    ],
     header_libs: ["ril_headers"],
-    shared_libs: ["liblog"],
+    shared_libs: [
+        "android.hardware.radio@1.0",
+        "android.hardware.radio@1.2",
+        "libhidlbase",
+        "liblog",
+        "libutils",
+    ],
     cflags: ["-DLOG_TAG=\"libril-shim\""],
     ldflags: ["-Wl,-z,global"],
 }
