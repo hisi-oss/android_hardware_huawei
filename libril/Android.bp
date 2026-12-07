@@ -7,6 +7,7 @@ cc_library_shared {
     name: "libril_shim",
     vendor: true,
     srcs: [
+        "network_scan.cpp",
         "radio_indication.cpp",
         "radio_response.cpp",
         "ril.cpp",
@@ -14,6 +15,7 @@ cc_library_shared {
     header_libs: ["ril_headers"],
     shared_libs: [
         "android.hardware.radio@1.0",
+        "android.hardware.radio@1.1",
         "android.hardware.radio@1.2",
         "android.hardware.radio@1.4",
         "libhidlbase",
