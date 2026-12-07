@@ -1,0 +1,1 @@
+allow vendor_init proc_bootup_keypoint:file w_file_perms;
