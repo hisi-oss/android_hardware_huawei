@@ -5,6 +5,8 @@
 #include <log/log.h>
 #include <telephony/ril.h>
 
+#include "network_scan.h"
+
 typedef struct {
     int requestNumber;
     void (*dispatchFunction)(void* p, void* pRI);
@@ -138,6 +140,11 @@ extern "C" void RIL_onRequestComplete(RIL_Token t, RIL_Errno e, void* response,
                         fixSignalStrength(response);
                     }
                     fixGsmSignalStrength(response, responselen);
+                }
+                break;
+            case RIL_REQUEST_QUERY_AVAILABLE_NETWORKS:
+                if (onNetworkScanQueryComplete(requestInfo->token, e, response, responselen)) {
+                    requestInfo->cancelled = 1;
                 }
                 break;
         }
