@@ -147,6 +147,24 @@ extern "C" void RIL_onRequestComplete(RIL_Token t, RIL_Errno e, void* response,
                     requestInfo->cancelled = 1;
                 }
                 break;
+            case RIL_REQUEST_SETUP_DATA_CALL: {
+                auto call = static_cast<RIL_Data_Call_Response_v11*>(response);
+                bool success = e == RIL_E_SUCCESS && call &&
+                               responselen >= sizeof(RIL_Data_Call_Response_v11) &&
+                               call->status == PDP_FAIL_NONE;
+                onSetupDataCallComplete(requestInfo->token, success, success ? call->cid : -1);
+                break;
+            }
+            case RIL_REQUEST_DEACTIVATE_DATA_CALL:
+                if (onDeactivateDataCallComplete(requestInfo->token, e)) {
+                    requestInfo->cancelled = 1;
+                }
+                break;
+            case RIL_REQUEST_DATA_CALL_LIST:
+                if (onDataCallListComplete(requestInfo->token, e, response, responselen)) {
+                    requestInfo->cancelled = 1;
+                }
+                break;
         }
     }
 
