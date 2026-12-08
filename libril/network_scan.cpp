@@ -6,18 +6,25 @@
 #include "network_scan.h"
 
 #include <android/hardware/radio/1.0/IRadio.h>
+#include <android/hardware/radio/1.4/IRadio.h>
 #include <android/hardware/radio/1.4/IRadioIndication.h>
+#include <cutils/properties.h>
 #include <dlfcn.h>
 #include <log/log.h>
 #include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include <chrono>
 #include <climits>
+#include <condition_variable>
 #include <mutex>
+#include <optional>
+#include <thread>
 
 using ::android::sp;
 using ::android::hardware::hidl_string;
+using ::android::hardware::hidl_vec;
 using ::android::hardware::Return;
 using ::android::hardware::Void;
 
@@ -26,12 +33,19 @@ namespace V1_1 = ::android::hardware::radio::V1_1;
 namespace V1_2 = ::android::hardware::radio::V1_2;
 namespace V1_4 = ::android::hardware::radio::V1_4;
 
-// Huawei's IRadio implementation in libril, declared only to replace two of
+// Huawei's IRadio implementation in libril, declared only to replace some of
 // its methods
 class RadioImpl {
   public:
     Return<void> startNetworkScan_1_4(int32_t serial, const V1_2::NetworkScanRequest& request);
     Return<void> stopNetworkScan(int32_t serial);
+    Return<void> setupDataCall_1_4(int32_t serial, V1_4::AccessNetwork accessNetwork,
+                                   const V1_4::DataProfileInfo& dataProfileInfo,
+                                   bool roamingAllowed, V1_2::DataRequestReason reason,
+                                   const hidl_vec<hidl_string>& addresses,
+                                   const hidl_vec<hidl_string>& dnses);
+    Return<void> deactivateDataCall_1_2(int32_t serial, int32_t cid,
+                                        V1_2::DataRequestReason reason);
 };
 
 namespace {
@@ -41,11 +55,19 @@ constexpr size_t kSlotIdOffset = 0x8;
 constexpr size_t kRadioIndicationOffset = 0x58;
 
 constexpr int kMaxSlots = 4;
-// Serials of our own QUERY_AVAILABLE_NETWORKS requests, one per slot
+// Serials of our own requests, one per slot
 constexpr int32_t kQuerySerialBase = 0x7fff0000;
+constexpr int32_t kDeactivateSerialBase = 0x7fff0010;
+constexpr int32_t kDataCallListSerialBase = 0x7fff0020;
+
+// Hand a held back data call setup to the vendor RIL after this time even if
+// the search is still running, well before the framework gives up on it
+// (DataConfigManager's 5 min connecting timeout)
+constexpr auto kMaxSetupHold = std::chrono::seconds(200);
 
 // From telephony/ril.h
 constexpr int RESPONSE_SOLICITED = 0;
+constexpr int RESPONSE_UNSOLICITED = 1;
 constexpr int RIL_E_SUCCESS = 0;
 constexpr int RIL_E_REQUEST_NOT_SUPPORTED = 6;
 
@@ -56,8 +78,38 @@ struct ScanState {
     bool stopped;
 };
 
+struct HeldSetup {
+    RadioImpl* radio;
+    int32_t serial;
+    V1_4::AccessNetwork accessNetwork;
+    V1_4::DataProfileInfo dataProfileInfo;
+    bool roamingAllowed;
+    V1_2::DataRequestReason reason;
+    hidl_vec<hidl_string> addresses;
+    hidl_vec<hidl_string> dnses;
+};
+
+struct DataState {
+    RadioImpl* radio;
+    // Internet data call, -1 if none
+    int32_t cid;
+    // Serial of the internet data call setup in flight
+    int32_t setupSerial;
+    // Hold back internet data call setups while a search runs
+    bool holding;
+    unsigned holdGeneration;
+    std::optional<HeldSetup> held;
+};
+
 std::mutex gLock;
+std::condition_variable gHoldCond;
 ScanState gScans[kMaxSlots];
+DataState gData[kMaxSlots] = {
+        {nullptr, -1, -1, false, 0, {}},
+        {nullptr, -1, -1, false, 0, {}},
+        {nullptr, -1, -1, false, 0, {}},
+        {nullptr, -1, -1, false, 0, {}},
+};
 
 using ScanResponseFn = int (*)(int slotId, int responseType, int serial, int e, void* response,
                                size_t responselen);
@@ -70,6 +122,118 @@ T lookup(const char* name) {
         ALOGE("%s: %s not found", __func__, name);
     }
     return reinterpret_cast<T>(sym);
+}
+
+using SetupDataCallFn = Return<void> (*)(RadioImpl*, int32_t, V1_4::AccessNetwork,
+                                         const V1_4::DataProfileInfo&, bool,
+                                         V1_2::DataRequestReason, const hidl_vec<hidl_string>&,
+                                         const hidl_vec<hidl_string>&);
+using DeactivateDataCallFn = Return<void> (*)(RadioImpl*, int32_t, int32_t,
+                                              V1_2::DataRequestReason);
+using DataCallListIndFn = int (*)(int slotId, int indicationType, int token, int e,
+                                  void* response, size_t responselen);
+
+template <typename T>
+T lookupNext(const char* name) {
+    void* sym = dlsym(RTLD_NEXT, name);
+    if (!sym) {
+        ALOGE("%s: %s not found", __func__, name);
+    }
+    return reinterpret_cast<T>(sym);
+}
+
+SetupDataCallFn origSetupDataCall() {
+    static auto fn = lookupNext<SetupDataCallFn>(
+            "_ZN9RadioImpl17setupDataCall_1_4EiN7android8hardware5radio4V1_413AccessNetworkERKNS3_"
+            "15DataProfileInfoEbNS2_4V1_217DataRequestReasonERKNS1_8hidl_vecINS1_11hidl_stringEEESE_");
+    return fn;
+}
+
+DeactivateDataCallFn origDeactivateDataCall() {
+    static auto fn = lookupNext<DeactivateDataCallFn>(
+            "_ZN9RadioImpl22deactivateDataCall_1_2EiiN7android8hardware5radio4V1_217DataRequestReasonE");
+    return fn;
+}
+
+int ownSlot(int32_t token, int32_t base) {
+    return token >= base && token < base + kMaxSlots ? token - base : -1;
+}
+
+bool isInternet(const V1_4::DataProfileInfo& profile) {
+    auto types = profile.supportedApnTypesBitmap;
+    return (types & static_cast<uint32_t>(V1_4::ApnTypes::DEFAULT)) &&
+           !(types & static_cast<uint32_t>(V1_4::ApnTypes::IMS | V1_4::ApnTypes::EMERGENCY));
+}
+
+void forwardSetup(int slotId, HeldSetup& setup) {
+    {
+        std::lock_guard<std::mutex> lock(gLock);
+        gData[slotId].setupSerial = setup.serial;
+    }
+    ALOGD("%s: slot %d: serial %d", __func__, slotId, setup.serial);
+    origSetupDataCall()(setup.radio, setup.serial, setup.accessNetwork, setup.dataProfileInfo,
+                        setup.roamingAllowed, setup.reason, setup.addresses, setup.dnses);
+}
+
+// Ends the hold once the search is done, or after kMaxSetupHold
+void holdTimeout(int slotId, unsigned generation) {
+    std::optional<HeldSetup> held;
+    {
+        std::unique_lock<std::mutex> lock(gLock);
+        DataState& data = gData[slotId];
+        bool done = gHoldCond.wait_for(lock, kMaxSetupHold, [&] {
+            return !data.holding || data.holdGeneration != generation;
+        });
+        if (data.holdGeneration != generation) {
+            return;
+        }
+        if (!done) {
+            ALOGW("%s: slot %d: search still running, stop holding back data", __func__, slotId);
+        }
+        data.holding = false;
+        held.swap(data.held);
+    }
+
+    if (held) {
+        forwardSetup(slotId, *held);
+    }
+}
+
+// The modem searches 2G/3G only slowly or not at all while a data call is
+// active, so take the internet data call down for the search like stock
+// EMUI does. Its setup is held back until the search is done.
+void pauseData(RadioImpl* radio, int slotId) {
+    if (!property_get_bool("ro.vendor.radio.network_scan_pauses_data", false) ||
+        !origSetupDataCall() || !origDeactivateDataCall()) {
+        return;
+    }
+
+    int32_t cid;
+    unsigned generation;
+    {
+        std::lock_guard<std::mutex> lock(gLock);
+        DataState& data = gData[slotId];
+        cid = data.cid;
+        if (cid < 0) {
+            return;
+        }
+        data.cid = -1;
+        data.holding = true;
+        generation = ++data.holdGeneration;
+    }
+
+    ALOGD("%s: slot %d: deactivating data call %d", __func__, slotId, cid);
+    origDeactivateDataCall()(radio, kDeactivateSerialBase + slotId, cid,
+                           V1_2::DataRequestReason::NORMAL);
+    std::thread(holdTimeout, slotId, generation).detach();
+}
+
+void resumeData(int slotId) {
+    {
+        std::lock_guard<std::mutex> lock(gLock);
+        gData[slotId].holding = false;
+    }
+    gHoldCond.notify_all();
 }
 
 int slotIdOf(const RadioImpl* radio) {
@@ -262,6 +426,7 @@ Return<void> RadioImpl::startNetworkScan_1_4(int32_t serial, const V1_2::Network
 
     // RadioImpl derives from IRadio only, so this is the same object
     if (dispatch) {
+        pauseData(this, slotId);
         reinterpret_cast<V1_0::IRadio*>(this)->getAvailableNetworks(kQuerySerialBase + slotId);
     }
 
@@ -295,8 +460,105 @@ bool onNetworkScanQueryComplete(int32_t token, int e, void* response, size_t res
         gScans[slotId] = {false, false};
     }
 
+    resumeData(slotId);
+
     if (!state.stopped) {
         sendScanResult(slotId, e, response, responselen);
+    }
+
+    return true;
+}
+
+Return<void> RadioImpl::setupDataCall_1_4(int32_t serial, V1_4::AccessNetwork accessNetwork,
+                                          const V1_4::DataProfileInfo& dataProfileInfo,
+                                          bool roamingAllowed, V1_2::DataRequestReason reason,
+                                          const hidl_vec<hidl_string>& addresses,
+                                          const hidl_vec<hidl_string>& dnses) {
+    int slotId = slotIdOf(this);
+
+    if (slotId >= 0 && slotId < kMaxSlots && isInternet(dataProfileInfo)) {
+        std::lock_guard<std::mutex> lock(gLock);
+        DataState& data = gData[slotId];
+        data.radio = this;
+        if (data.holding && !data.held) {
+            ALOGD("%s: slot %d: holding back serial %d during the search", __func__, slotId,
+                  serial);
+            data.held = HeldSetup{this,           serial, accessNetwork, dataProfileInfo,
+                                  roamingAllowed, reason, addresses,     dnses};
+            return Void();
+        }
+        data.setupSerial = serial;
+    }
+
+    return origSetupDataCall()(this, serial, accessNetwork, dataProfileInfo, roamingAllowed, reason,
+                             addresses, dnses);
+}
+
+Return<void> RadioImpl::deactivateDataCall_1_2(int32_t serial, int32_t cid,
+                                               V1_2::DataRequestReason reason) {
+    int slotId = slotIdOf(this);
+
+    if (slotId >= 0 && slotId < kMaxSlots) {
+        std::lock_guard<std::mutex> lock(gLock);
+        if (gData[slotId].cid == cid) {
+            gData[slotId].cid = -1;
+        }
+    }
+
+    return origDeactivateDataCall()(this, serial, cid, reason);
+}
+
+void onSetupDataCallComplete(int32_t token, bool success, int32_t cid) {
+    std::lock_guard<std::mutex> lock(gLock);
+    for (auto& data : gData) {
+        if (data.setupSerial == token) {
+            data.setupSerial = -1;
+            if (success) {
+                data.cid = cid;
+            }
+            return;
+        }
+    }
+}
+
+bool onDeactivateDataCallComplete(int32_t token, int e) {
+    int slotId = ownSlot(token, kDeactivateSerialBase);
+    if (slotId < 0) {
+        return false;
+    }
+
+    ALOGD("%s: slot %d: error %d", __func__, slotId, e);
+
+    // The vendor RIL doesn't report data calls it deactivated on request,
+    // so fetch the list and hand it to the framework as indication
+    RadioImpl* radio;
+    {
+        std::lock_guard<std::mutex> lock(gLock);
+        radio = gData[slotId].radio;
+    }
+    if (radio) {
+        std::thread([radio, slotId] {
+            reinterpret_cast<V1_0::IRadio*>(radio)->getDataCallList(kDataCallListSerialBase +
+                                                                    slotId);
+        }).detach();
+    }
+
+    return true;
+}
+
+bool onDataCallListComplete(int32_t token, int e, void* response, size_t responselen) {
+    int slotId = ownSlot(token, kDataCallListSerialBase);
+    if (slotId < 0) {
+        return false;
+    }
+
+    auto indicate = lookup<DataCallListIndFn>("_ZN5radio22dataCallListChangedIndEiii9RIL_ErrnoPvm");
+    auto rwlock = lookup<RwlockFn>("_ZN5radio21getRadioServiceRwlockEi");
+    if (e == RIL_E_SUCCESS && indicate && rwlock) {
+        pthread_rwlock_t* lock = rwlock(slotId);
+        pthread_rwlock_rdlock(lock);
+        indicate(slotId, RESPONSE_UNSOLICITED, 0, e, response, responselen);
+        pthread_rwlock_unlock(lock);
     }
 
     return true;
