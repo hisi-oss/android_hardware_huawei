@@ -1,0 +1,4 @@
+service vendor.displayengine-hdr /vendor/bin/displayengine-hdr.hisi
+    class hal
+    user graphics
+    group graphics
