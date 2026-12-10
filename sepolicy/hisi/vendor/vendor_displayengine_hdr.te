@@ -1,0 +1,7 @@
+type vendor_displayengine_hdr, domain;
+type vendor_displayengine_hdr_exec, exec_type, vendor_file_type, file_type;
+
+init_daemon_domain(vendor_displayengine_hdr)
+
+hwbinder_use(vendor_displayengine_hdr)
+hal_client_domain(vendor_displayengine_hdr, vendor_hal_hisi_display)
