@@ -20,5 +20,9 @@ vendor.huawei.hardware.otherdevices::IOtherdevices                          u:ob
 vendor.huawei.hardware.perfgenius::IPerfGenius                              u:object_r:vendor_hal_hisi_perf_hwservice:s0
 vendor.huawei.hardware.power::IHWPower                                      u:object_r:hal_power_hwservice:s0
 vendor.huawei.hardware.radio::IRadio                                        u:object_r:hal_telephony_hwservice:s0
+vendor.huawei.hardware.radio.deprecated::IOemHook                           u:object_r:hal_telephony_hwservice:s0
+vendor.huawei.hardware.hisiradio::IHisiRadio                                u:object_r:hal_telephony_hwservice:s0
+vendor.huawei.hardware.radio.chr::IRadioChr                                 u:object_r:hal_telephony_hwservice:s0
+vendor.huawei.hardware.radio.ims::IRadioIms                                 u:object_r:hal_telephony_hwservice:s0
 vendor.huawei.hardware.sensors::ISensors                                    u:object_r:hal_sensors_hwservice:s0
 vendor.huawei.hardware.tp::ITouchscreen                                     u:object_r:vendor_hal_hisi_touchscreen_hwservice:s0
