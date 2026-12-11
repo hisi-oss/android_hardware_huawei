@@ -1,0 +1,15 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_library_shared {
+    name: "vendor.huawei.hardware.hwvibrator@1.0",
+    proprietary: true,
+    srcs: [
+        "IHWVibrator.cpp",
+    ],
+    shared_libs: [
+        "libutils",
+    ],
+}
