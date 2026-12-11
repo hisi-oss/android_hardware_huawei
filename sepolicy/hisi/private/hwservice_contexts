@@ -1,6 +1,9 @@
 vendor.huawei.hardware.activity_recognition::IActivityRecognition           u:object_r:vendor_hal_hisi_activity_recognition_hwservice:s0
 vendor.huawei.hardware.biometrics.fingerprint::IExtBiometricsFingerprint    u:object_r:hal_fingerprint_hwservice:s0
 vendor.huawei.hardware.camera.cfgsvr::IHwCamCfgSvr                          u:object_r:hal_camera_hwservice:s0
+vendor.huawei.hardware.camera.factory::ICameraFactory                       u:object_r:hal_camera_hwservice:s0
+vendor.huawei.hardware.camera.camResource::IHwCameraResourceService         u:object_r:hal_camera_hwservice:s0
+vendor.huawei.hardware.camera.vircamera::IVirCameraChannel                  u:object_r:hal_camera_hwservice:s0
 vendor.huawei.hardware.gnss::IHWGnss                                        u:object_r:hal_gnss_hwservice:s0
 vendor.huawei.hardware.graphics.displayeffect::IEffect                      u:object_r:vendor_hal_hisi_display_hwservice:s0
 vendor.huawei.hardware.graphics.mediacomm::IMediaComm                       u:object_r:vendor_hal_hisi_display_hwservice:s0

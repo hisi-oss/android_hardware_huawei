@@ -6,6 +6,7 @@
 
 # Camera
 /vendor/bin/CameraDaemon u:object_r:hal_camera_default_exec:s0
+/vendor/bin/hw/vendor\.huawei\.hardware\.camera\.factory@1\.[0-9]-service u:object_r:hal_camera_default_exec:s0
 
 # Connectivity
 /vendor/bin/start_connectivity_hisi             u:object_r:vendor_hisi_connectivity_exec:s0
