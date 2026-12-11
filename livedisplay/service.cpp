@@ -4,33 +4,29 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#define LOG_TAG "vendor.lineage.livedisplay@2.1-service.hisi"
+#define LOG_TAG "vendor.lineage.livedisplay-service.hisi"
 
 #include <android-base/logging.h>
-#include <binder/ProcessState.h>
-#include <hidl/HidlTransportSupport.h>
+#include <android/binder_manager.h>
+#include <android/binder_process.h>
 
 #include "DisplayColorCalibration.h"
 
-using android::hardware::configureRpcThreadpool;
-using android::hardware::joinRpcThreadpool;
-
-using ::vendor::lineage::livedisplay::V2_0::IDisplayColorCalibration;
-using ::vendor::lineage::livedisplay::V2_0::hisi::DisplayColorCalibration;
+using aidl::vendor::lineage::livedisplay::DisplayColorCalibration;
 
 int main() {
-    android::sp<IDisplayColorCalibration> dcc = new DisplayColorCalibration();
+    ABinderProcess_setThreadPoolMaxThreadCount(0);
 
-    configureRpcThreadpool(1, true /*callerWillJoin*/);
-
-    if (dcc->registerAsService() != android::OK) {
+    auto dcc = ndk::SharedRefBase::make<DisplayColorCalibration>();
+    const std::string instance = std::string(DisplayColorCalibration::descriptor) + "/default";
+    if (AServiceManager_addService(dcc->asBinder().get(), instance.c_str()) != STATUS_OK) {
         LOG(ERROR) << "Cannot register display color calibration HAL service.";
         return 1;
     }
 
     LOG(INFO) << "LiveDisplay HAL service is ready.";
 
-    joinRpcThreadpool();
+    ABinderProcess_joinThreadPool();
 
     LOG(ERROR) << "LiveDisplay HAL service failed to join thread pool.";
     return 1;

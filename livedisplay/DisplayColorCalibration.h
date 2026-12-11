@@ -6,34 +6,31 @@
 
 #pragma once
 
-#include <vendor/lineage/livedisplay/2.0/IDisplayColorCalibration.h>
+#include <aidl/vendor/lineage/livedisplay/BnDisplayColorCalibration.h>
 
+#include <mutex>
+#include <vector>
+
+namespace aidl {
 namespace vendor {
 namespace lineage {
 namespace livedisplay {
-namespace V2_0 {
-namespace hisi {
 
-using ::android::hardware::hidl_vec;
-using ::android::hardware::Return;
-using ::android::hardware::Void;
-
-class DisplayColorCalibration : public IDisplayColorCalibration {
+class DisplayColorCalibration : public BnDisplayColorCalibration {
   public:
     bool isSupported();
 
-    Return<int32_t> getMaxValue() override;
-    Return<int32_t> getMinValue() override;
-    Return<void> getCalibration(getCalibration_cb _hidl_cb) override;
-    Return<bool> setCalibration(const hidl_vec<int32_t>& rgb) override;
+    ndk::ScopedAStatus getMaxValue(int32_t* _aidl_return) override;
+    ndk::ScopedAStatus getMinValue(int32_t* _aidl_return) override;
+    ndk::ScopedAStatus getCalibration(std::vector<int32_t>* _aidl_return) override;
+    ndk::ScopedAStatus setCalibration(const std::vector<int32_t>& rgb) override;
 
   private:
     std::vector<int32_t> mCachedColors = {32768, 32768, 32768};
     std::mutex mCachedColorsMutex;
 };
 
-}  // namespace hisi
-}  // namespace V2_0
 }  // namespace livedisplay
 }  // namespace lineage
 }  // namespace vendor
+}  // namespace aidl

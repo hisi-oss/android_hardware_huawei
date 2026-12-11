@@ -139,4 +139,4 @@
 /vendor/bin/water_check                         u:object_r:vendor_hisi_misc_exec:s0
 
 # LiveDisplay
-/vendor/bin/hw/vendor\.lineage\.livedisplay@2\.1-service\.hisi u:object_r:hal_lineage_livedisplay_sysfs_exec:s0
+/vendor/bin/hw/vendor\.lineage\.livedisplay-service\.hisi u:object_r:hal_lineage_livedisplay_sysfs_exec:s0

@@ -19,11 +19,10 @@ using android::base::Split;
 using android::base::Trim;
 using android::base::WriteStringToFile;
 
+namespace aidl {
 namespace vendor {
 namespace lineage {
 namespace livedisplay {
-namespace V2_0 {
-namespace hisi {
 
 static constexpr const char* kColorPath = "/sys/devices/virtual/graphics/fb0/lcd_color_temperature";
 
@@ -32,15 +31,17 @@ bool DisplayColorCalibration::isSupported() {
     return rgb.good();
 }
 
-Return<int32_t> DisplayColorCalibration::getMaxValue() {
-    return 32768;
+ndk::ScopedAStatus DisplayColorCalibration::getMaxValue(int32_t* _aidl_return) {
+    *_aidl_return = 32768;
+    return ndk::ScopedAStatus::ok();
 }
 
-Return<int32_t> DisplayColorCalibration::getMinValue() {
-    return 1;
+ndk::ScopedAStatus DisplayColorCalibration::getMinValue(int32_t* _aidl_return) {
+    *_aidl_return = 1;
+    return ndk::ScopedAStatus::ok();
 }
 
-Return<void> DisplayColorCalibration::getCalibration(getCalibration_cb _hidl_cb) {
+ndk::ScopedAStatus DisplayColorCalibration::getCalibration(std::vector<int32_t>* _aidl_return) {
     std::string tmp;
 
     std::lock_guard<std::mutex> lock(mCachedColorsMutex);
@@ -55,11 +56,15 @@ Return<void> DisplayColorCalibration::getCalibration(getCalibration_cb _hidl_cb)
         LOG(ERROR) << "Failed to read color calibration file.";
     }
 
-    _hidl_cb(mCachedColors);
-    return Void();
+    *_aidl_return = mCachedColors;
+    return ndk::ScopedAStatus::ok();
 }
 
-Return<bool> DisplayColorCalibration::setCalibration(const hidl_vec<int32_t>& rgb) {
+ndk::ScopedAStatus DisplayColorCalibration::setCalibration(const std::vector<int32_t>& rgb) {
+    if (rgb.size() != 3) {
+        return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
+    }
+
     std::string contents;
 
     std::lock_guard<std::mutex> lock(mCachedColorsMutex);
@@ -75,11 +80,13 @@ Return<bool> DisplayColorCalibration::setCalibration(const hidl_vec<int32_t>& rg
     mCachedColors[1] = rgb[1];  // G
     mCachedColors[2] = rgb[2];  // B
 
-    return WriteStringToFile(Trim(contents), kColorPath, true);
+    if (!WriteStringToFile(Trim(contents), kColorPath, true)) {
+        return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
+    }
+    return ndk::ScopedAStatus::ok();
 }
 
-}  // namespace hisi
-}  // namespace V2_0
 }  // namespace livedisplay
 }  // namespace lineage
 }  // namespace vendor
+}  // namespace aidl

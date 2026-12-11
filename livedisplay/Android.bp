@@ -5,24 +5,19 @@
 //
 
 cc_binary {
-    name: "vendor.lineage.livedisplay@2.1-service.hisi",
-    init_rc: ["vendor.lineage.livedisplay@2.1-service.hisi.rc"],
-    vintf_fragments: ["vendor.lineage.livedisplay@2.1-service.hisi.xml"],
+    name: "vendor.lineage.livedisplay-service.hisi",
+    init_rc: ["vendor.lineage.livedisplay-service.hisi.rc"],
+    vintf_fragments: ["vendor.lineage.livedisplay-service.hisi.xml"],
     vendor: true,
-    defaults: ["hidl_defaults"],
     relative_install_path: "hw",
     shared_libs: [
         "libbase",
-        "libbinder",
-        "libcutils",
-        "libhidlbase",
-        "libutils",
-        "vendor.lineage.livedisplay@2.0",
-        "vendor.lineage.livedisplay@2.1"
+        "libbinder_ndk",
+        "vendor.lineage.livedisplay-V1-ndk",
     ],
 
     srcs: [
-	"DisplayColorCalibration.cpp",
-        "service.cpp"
-    ]
+        "DisplayColorCalibration.cpp",
+        "service.cpp",
+    ],
 }
