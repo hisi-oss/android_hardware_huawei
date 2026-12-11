@@ -16,6 +16,7 @@
 /vendor/bin/fusion_daemon                       u:object_r:vendor_hisi_connectivity_exec:s0
 /vendor/bin/gpsdaemon                           u:object_r:vendor_hisi_connectivity_exec:s0
 /vendor/bin/glgps47531                          u:object_r:vendor_hisi_connectivity_exec:s0
+/odm/bin/glgps47531                             u:object_r:vendor_hisi_connectivity_exec:s0
 /vendor/bin/glgps4774                           u:object_r:vendor_hisi_connectivity_exec:s0
 /vendor/bin/gnss_engine_hisi                    u:object_r:vendor_hisi_connectivity_exec:s0
 /vendor/bin/gnss_control_hisi                   u:object_r:vendor_hisi_connectivity_exec:s0
