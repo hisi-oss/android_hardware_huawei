@@ -292,14 +292,6 @@
         </interface>
     </hal>
     <hal format="hidl" optional="true">
-        <name>vendor.huawei.hardware.hwvibrator</name>
-        <version>1.1</version>
-        <interface>
-            <name>IHWVibrator</name>
-            <instance>default</instance>
-        </interface>
-    </hal>
-    <hal format="hidl" optional="true">
         <name>vendor.huawei.hardware.iawareperf</name>
         <version>1.0</version>
         <interface>
