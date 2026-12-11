@@ -99,7 +99,7 @@
 /mnt/modem/mnvm2:0(/.*)?                        u:object_r:modem_file:s0
 /mnt/modem/modem_secure(/.*)?                   u:object_r:modem_file:s0
 /mnt/hisee_fs(/.*)?                             u:object_r:hisee_data_file:s0
-/splash2(/.*)?                                  u:object_r:splashtwo_file:s0
+/splash2(/.*)?                                  u:object_r:splash2_data_file:s0
 /vendor/modem/modem_fw(/.*)?                    u:object_r:modem_vendor_file:s0
 
 # TEE
