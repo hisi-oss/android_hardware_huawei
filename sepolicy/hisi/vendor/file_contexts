@@ -25,6 +25,7 @@
 /vendor/bin/hw/vendor\.huawei\.hardware\.graphics\.displayeffect@1\.0-service u:object_r:vendor_hal_hisi_display_default_exec:s0
 /vendor/bin/hw/vendor\.huawei\.hardware\.hwdisplay\.displayengine@1\.[0-9]-service u:object_r:vendor_hal_hisi_display_default_exec:s0
 /vendor/bin/hw/vendor\.huawei\.hardware\.hwdisplay@1\.0-service u:object_r:vendor_hal_hisi_display_default_exec:s0
+/vendor/bin/hw/vendor\.huawei\.hardware\.graphics\.mediacomm@2\.[0-9]-service u:object_r:vendor_hal_hisi_display_default_exec:s0
 
 # DRM
 /vendor/bin/hw/android\.hardware\.drm@1\.[0-9]-service.widevine u:object_r:vendor_hal_drm_widevine_exec:s0
@@ -58,7 +59,6 @@
 
 # Media
 /vendor/bin/hw/vendor\.huawei\.hardware\.jpegdec@1\.0-service u:object_r:vendor_hal_hisi_media_default_exec:s0
-/vendor/bin/hw/vendor\.huawei\.hardware\.graphics\.mediacomm@2\.0-service u:object_r:vendor_hal_hisi_media_default_exec:s0
 
 # Otherdevices
 /vendor/bin/hw/vendor\.huawei\.hardware\.otherdevices@1\.0-service u:object_r:vendor_hal_hisi_otherdevices_default_exec:s0
