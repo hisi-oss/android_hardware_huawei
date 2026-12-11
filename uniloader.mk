@@ -11,13 +11,20 @@ UNILOADER_DTBS := $(patsubst $(UNILOADER_DTS_DIR)/%.dts,$(UNILOADER_DTB_DIR)/%.d
     $(sort $(wildcard $(UNILOADER_DTS_DIR)/*/boards/*.dts)))
 
 UNILOADER_MAKE := $(abspath prebuilts/build-tools/$(HOST_PREBUILT_TAG)/bin/make)
-UNILOADER_CROSS_COMPILE := $(abspath \
-    prebuilts/gcc/$(HOST_PREBUILT_TAG)/aarch64/aarch64-linux-android-4.9/bin/aarch64-linux-android-)
+UNILOADER_LLVM := $(TARGET_KERNEL_CLANG_PATH)/bin
 UNILOADER_BUILD_FLAGS := \
     ARCH=aarch64 \
-    HOSTCC=$(TARGET_KERNEL_CLANG_PATH)/bin/clang \
+    HOSTCC=$(UNILOADER_LLVM)/clang \
     HOSTLDFLAGS=-fuse-ld=lld \
-    CROSS_COMPILE=$(UNILOADER_CROSS_COMPILE)
+    CC="$(UNILOADER_LLVM)/clang --target=aarch64-linux-gnu" \
+    AS="$(UNILOADER_LLVM)/clang --target=aarch64-linux-gnu -c" \
+    LD=$(UNILOADER_LLVM)/ld.lld \
+    AR=$(UNILOADER_LLVM)/llvm-ar \
+    NM=$(UNILOADER_LLVM)/llvm-nm \
+    STRIP=$(UNILOADER_LLVM)/llvm-strip \
+    OBJCOPY=$(UNILOADER_LLVM)/llvm-objcopy \
+    OBJDUMP=$(UNILOADER_LLVM)/llvm-objdump \
+    LIBGCC=
 
 # DTS changes must rebuild uniLoader even when the Linux image is unchanged.
 UNILOADER_INPUTS := $(shell find \
