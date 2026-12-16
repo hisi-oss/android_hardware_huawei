@@ -233,3 +233,16 @@
 
 # Wi-Fi
 /data/vendor/wifi(/.*)?                         u:object_r:wifi_vendor_data_file:s0
+
+# Retrofitted Partitions
+/dev/block/platform/[^/]+\.ufs/by-name/cust        u:object_r:system_block_device:s0
+/dev/block/platform/[^/]+\.ufs/by-name/eng_system  u:object_r:system_block_device:s0
+/dev/block/platform/[^/]+\.ufs/by-name/eng_vendor  u:object_r:system_block_device:s0
+/dev/block/platform/[^/]+\.ufs/by-name/odm         u:object_r:system_block_device:s0
+/dev/block/platform/[^/]+\.ufs/by-name/patch       u:object_r:system_block_device:s0
+/dev/block/platform/[^/]+\.ufs/by-name/preas       u:object_r:system_block_device:s0
+/dev/block/platform/[^/]+\.ufs/by-name/preavs      u:object_r:system_block_device:s0
+/dev/block/platform/[^/]+\.ufs/by-name/preload     u:object_r:system_block_device:s0
+/dev/block/platform/[^/]+\.ufs/by-name/product     u:object_r:system_block_device:s0
+/dev/block/platform/[^/]+\.ufs/by-name/system      u:object_r:system_block_device:s0
+/dev/block/platform/[^/]+\.ufs/by-name/vendor      u:object_r:system_block_device:s0
