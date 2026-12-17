@@ -1,0 +1,5 @@
+allow hal_power_default sysfs_ddr_devfreq:dir search;
+allow hal_power_default sysfs_ddr_devfreq:file rw_file_perms;
+allow hal_power_default sysfs_gpu:dir search;
+allow hal_power_default sysfs_gpu:file rw_file_perms;
+allow hal_power_default sysfs_graphics:dir search;

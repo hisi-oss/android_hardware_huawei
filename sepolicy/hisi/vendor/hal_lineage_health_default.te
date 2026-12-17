@@ -1,0 +1,2 @@
+allow hal_lineage_health_default sysfs_hw_power:dir search;
+allow hal_lineage_health_default sysfs_hw_power:file rw_file_perms;
