@@ -1,0 +1,2 @@
+# Sensor service callbacks
+binder_call(system_server, hal_camera_server)
