@@ -1,1 +1,15 @@
 allow vendor_init proc_bootup_keypoint:file w_file_perms;
+
+allow vendor_init proc_hisi_boot:file w_file_perms;
+
+allow vendor_init nve_device:chr_file getattr;
+
+# hisi_nve opens the NVE partition in the context of the writer
+allow vendor_init nve_block_device:blk_file r_file_perms;
+
+# Mount points used by the modem
+type_transition vendor_init tmpfs:dir modem_file "modem";
+allow vendor_init tmpfs:dir rw_dir_perms;
+allow vendor_init modem_file:dir create_dir_perms;
+
+get_prop(vendor_init, bootanim_system_prop)

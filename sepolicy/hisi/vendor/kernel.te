@@ -1,0 +1,13 @@
+allow kernel block_device:dir search;
+allow kernel { dfx_block_device hisee_block_device isp_block_device modem_block_device nve_block_device }:blk_file rw_file_perms;
+
+allow kernel rpmb_device:chr_file rw_file_perms;
+
+# The NVE driver creates its own device node
+type_transition kernel device:chr_file nve_device "nve0";
+allow kernel device:dir rw_dir_perms;
+allow kernel nve_device:chr_file { create setattr };
+
+allow kernel modem_file:dir create_dir_perms;
+allow kernel modem_file:file create_file_perms;
+r_dir_file(kernel, modem_vendor_file)
