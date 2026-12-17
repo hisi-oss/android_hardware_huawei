@@ -5,7 +5,7 @@ type hisee_data_file, file_type;
 type splash2_data_file, file_type;
 
 # TEE
-type vendor_teecd_data_file, file_type, vendor_file_type, data_file_type;
+type vendor_teecd_data_file, file_type, data_file_type;
 
 # Boot keypoint
 type proc_bootup_keypoint, fs_type, proc_type;
