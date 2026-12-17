@@ -1,0 +1,1 @@
+allow hal_memtrack_default proc_memtrack:file r_file_perms;

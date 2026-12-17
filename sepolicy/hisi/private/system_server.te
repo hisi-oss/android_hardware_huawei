@@ -1,2 +1,4 @@
+allow system_server ion_device:chr_file r_file_perms;
+
 # Sensor service callbacks
 binder_call(system_server, hal_camera_server)

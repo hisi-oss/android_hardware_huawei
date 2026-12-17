@@ -3,3 +3,11 @@ hal_server_domain(vendor_hal_hisi_display_default, vendor_hal_hisi_display)
 
 type vendor_hal_hisi_display_default_exec, exec_type, vendor_file_type, file_type;
 init_daemon_domain(vendor_hal_hisi_display_default)
+
+allow vendor_hal_hisi_display_default hal_graphics_allocator_default:fd use;
+
+allow vendor_hal_hisi_display_default graphics_device:dir search;
+allow vendor_hal_hisi_display_default graphics_device:chr_file rw_file_perms;
+
+r_dir_file(vendor_hal_hisi_display_default, sysfs_leds)
+r_dir_file(vendor_hal_hisi_display_default, sysfs_graphics)

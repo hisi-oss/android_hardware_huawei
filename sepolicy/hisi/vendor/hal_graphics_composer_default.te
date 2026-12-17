@@ -1,0 +1,14 @@
+hal_client_domain(hal_graphics_composer_default, hal_graphics_allocator)
+hal_client_domain(hal_graphics_composer_default, vendor_hal_hisi_display)
+
+hisi_tee_client(hal_graphics_composer_default)
+
+vndbinder_use(hal_graphics_composer_default)
+
+allow hal_graphics_composer_default self:netlink_kobject_uevent_socket create_socket_perms_no_ioctl;
+
+allow hal_graphics_composer_default ion_device:chr_file r_file_perms;
+allow hal_graphics_composer_default qos_device:chr_file rw_file_perms;
+
+r_dir_file(hal_graphics_composer_default, sysfs_ddr_devfreq)
+r_dir_file(hal_graphics_composer_default, sysfs_graphics)
