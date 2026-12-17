@@ -1,0 +1,28 @@
+# Block devices
+/dev/block/platform/ff3c0000\.ufs/by-name/cache             u:object_r:cache_block_device:s0
+/dev/block/platform/ff3c0000\.ufs/by-name/dfx               u:object_r:dfx_block_device:s0
+/dev/block/platform/ff3c0000\.ufs/by-name/frp               u:object_r:frp_block_device:s0
+/dev/block/platform/ff3c0000\.ufs/by-name/hisee_fs          u:object_r:hisee_block_device:s0
+/dev/block/platform/ff3c0000\.ufs/by-name/hisee_img         u:object_r:hisee_block_device:s0
+/dev/block/platform/ff3c0000\.ufs/by-name/isp_boot          u:object_r:isp_block_device:s0
+/dev/block/platform/ff3c0000\.ufs/by-name/isp_firmware      u:object_r:isp_block_device:s0
+/dev/block/platform/ff3c0000\.ufs/by-name/kernel            u:object_r:boot_block_device:s0
+/dev/block/platform/ff3c0000\.ufs/by-name/misc              u:object_r:misc_block_device:s0
+/dev/block/platform/ff3c0000\.ufs/by-name/modem_fw          u:object_r:modem_block_device:s0
+/dev/block/platform/ff3c0000\.ufs/by-name/modem_om          u:object_r:modem_block_device:s0
+/dev/block/platform/ff3c0000\.ufs/by-name/modem_secure      u:object_r:modem_block_device:s0
+/dev/block/platform/ff3c0000\.ufs/by-name/modemnvm_[a-z]+   u:object_r:modem_block_device:s0
+/dev/block/platform/ff3c0000\.ufs/by-name/nvme              u:object_r:nve_block_device:s0
+/dev/block/platform/ff3c0000\.ufs/by-name/oeminfo           u:object_r:oeminfo_block_device:s0
+/dev/block/platform/ff3c0000\.ufs/by-name/patch             u:object_r:metadata_block_device:s0
+/dev/block/platform/ff3c0000\.ufs/by-name/recovery_ramdisk  u:object_r:recovery_block_device:s0
+/dev/block/platform/ff3c0000\.ufs/by-name/secure_storage    u:object_r:sec_storage_block_device:s0
+/dev/block/platform/ff3c0000\.ufs/by-name/splash2           u:object_r:splash2_block_device:s0
+/dev/block/platform/ff3c0000\.ufs/by-name/super             u:object_r:super_block_device:s0
+/dev/block/platform/ff3c0000\.ufs/by-name/userdata          u:object_r:userdata_block_device:s0
+
+# Bluetooth
+/dev/ttyAMA4                                                u:object_r:bt_device:s0
+
+# GNSS
+/dev/ttyAMA5                                                u:object_r:gnss_device:s0

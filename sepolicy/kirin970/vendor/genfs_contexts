@@ -1,0 +1,40 @@
+# Battery
+genfscon sysfs /devices/platform/battery/power_supply u:object_r:sysfs_batteryinfo:s0
+
+# Block devices
+genfscon sysfs /devices/platform/ff3c0000.ufs u:object_r:sysfs_devices_block:s0
+
+# DDR
+genfscon sysfs /devices/platform/fffc0000.ddr_devfreq u:object_r:sysfs_ddr_devfreq:s0
+
+# Extcon
+genfscon sysfs /devices/platform/hisi_usb@ff200000/extcon u:object_r:sysfs_extcon:s0
+
+# Fingerprint
+genfscon sysfs /devices/platform/fingerprint u:object_r:sysfs_fingerprint:s0
+
+# GPU
+genfscon sysfs /devices/platform/e82c0000.mali u:object_r:sysfs_gpu:s0
+
+# Hisee
+genfscon sysfs /devices/platform/0.hisee u:object_r:sysfs_hisee:s0
+
+# Leds
+genfscon sysfs /devices/platform/hisi_fb.1048577/leds u:object_r:sysfs_leds:s0
+genfscon sysfs /devices/platform/hisilicon-hisi-led-pmic-spmi-pmic_led/leds u:object_r:sysfs_leds:s0
+
+# NFC
+genfscon sysfs /devices/platform/amba/fdf0d000.i2c/i2c-4/4-0028 u:object_r:sysfs_nfc:s0
+
+# Wakeup
+genfscon sysfs /devices/platform/amba/ffd72000.i2c/i2c-1/1-004e/hw_pd/type_c_port0/otg_default/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/battery/power_supply/Battery/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/battery/power_supply/Mains/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/battery/power_supply/USB/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/battery/power_supply/Wireless/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/battery/power_supply/hisi_bk_battery/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/fingerprint/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/hisi_gpio_key/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/hisilicon-hisi-rtc-spmi-pmic_rtc/rtc/rtc0/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/hisilicon-hisi-rtc-spmi-pmic_rtc/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/usb_short_circuit_protect/wakeup u:object_r:sysfs_wakeup:s0
