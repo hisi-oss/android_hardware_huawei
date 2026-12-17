@@ -1,0 +1,3 @@
+# Partitions mounted with context=
+allow { hisee_data_file modem_file modem_vendor_file splash2_data_file teecd_data_file } self:filesystem associate;
+allow init { hisee_data_file modem_file modem_vendor_file splash2_data_file teecd_data_file }:filesystem { mount relabelfrom relabelto };
