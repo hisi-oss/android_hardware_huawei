@@ -2,3 +2,25 @@ type vendor_hisi_connectivity, domain;
 type vendor_hisi_connectivity_exec, exec_type, vendor_file_type, file_type;
 
 init_daemon_domain(vendor_hisi_connectivity)
+
+net_domain(vendor_hisi_connectivity)
+wakelock_use(vendor_hisi_connectivity)
+
+# Framework sensor service
+allow vendor_hisi_connectivity fwk_sensor_hwservice:hwservice_manager find;
+binder_call(vendor_hisi_connectivity, system_server)
+binder_call(system_server, vendor_hisi_connectivity)
+
+allow vendor_hisi_connectivity self:global_capability_class_set { chown fowner net_admin };
+
+
+allow vendor_hisi_connectivity gnss_device:chr_file rw_file_perms;
+allow vendor_hisi_connectivity proc_gps:dir search;
+allow vendor_hisi_connectivity proc_gps:file rw_file_perms;
+
+allow vendor_hisi_connectivity gps_vendor_data_file:dir create_dir_perms;
+allow vendor_hisi_connectivity gps_vendor_data_file:{ file fifo_file } create_file_perms;
+
+r_dir_file(vendor_hisi_connectivity, sysfs_devicetree)
+
+set_prop(vendor_hisi_connectivity, vendor_gpsd_ctl_prop)

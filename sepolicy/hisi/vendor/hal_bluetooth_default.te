@@ -1,0 +1,8 @@
+allow hal_bluetooth_default bluetooth_vendor_data_file:dir search;
+allow hal_bluetooth_default bluetooth_vendor_data_file:file r_file_perms;
+
+allow hal_bluetooth_default proc_bluetooth_writable:dir search;
+allow hal_bluetooth_default proc_bluetooth_writable:file rw_file_perms;
+allow hal_bluetooth_default sysfs_bluetooth_writable:file rw_file_perms;
+
+get_prop(hal_bluetooth_default, hisi_config_prop)
