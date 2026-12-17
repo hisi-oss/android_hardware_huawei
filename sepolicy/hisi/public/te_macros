@@ -10,3 +10,15 @@ expandattribute vendor_hal_$1_client true;
 attribute vendor_hal_$1_server;
 expandattribute vendor_hal_$1_server false;
 ')
+
+#####################################
+# hisi_tee_client(domain)
+# Allow a domain to talk to the TEE through teecd.
+define(`hisi_tee_client', `
+allow $1 tee:unix_stream_socket connectto;
+allow $1 tee:fd use;
+allow $1 teecd_device:chr_file rw_file_perms;
+# teecd identifies its clients by their cmdline
+allow tee $1:dir search;
+allow tee $1:file r_file_perms;
+')

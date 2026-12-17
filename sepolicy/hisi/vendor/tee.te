@@ -1,0 +1,9 @@
+# The stock teecd hardcodes /data/sec_storage_data
+typeattribute tee data_between_core_and_vendor_violators;
+
+allow tee self:global_capability_class_set { chown dac_read_search fowner };
+
+allow tee teecd_device:chr_file rw_file_perms;
+
+allow tee { teecd_data_file vendor_teecd_data_file }:dir create_dir_perms;
+allow tee { teecd_data_file vendor_teecd_data_file }:file create_file_perms;
