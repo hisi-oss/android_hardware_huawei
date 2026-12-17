@@ -1,0 +1,1 @@
+allow init emui9_linker_exec:file execute;

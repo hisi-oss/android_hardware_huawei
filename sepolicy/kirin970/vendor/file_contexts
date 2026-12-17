@@ -25,3 +25,6 @@
 
 # GNSS
 /dev/ttyAMA5                                                u:object_r:gnss_device:s0
+
+# EMUI9 secure services
+/vendor/bin/emui9/linker64                                  u:object_r:emui9_linker_exec:s0
