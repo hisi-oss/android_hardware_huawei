@@ -22,3 +22,12 @@ allow $1 teecd_device:chr_file rw_file_perms;
 allow tee $1:dir search;
 allow tee $1:file r_file_perms;
 ')
+
+#####################################
+# hisi_oeminfo_client(domain)
+# Allow a domain to read data from oeminfo_nvm_server.
+define(`hisi_oeminfo_client', `
+unix_socket_connect($1, oeminfo_nvm, vendor_hisi_oeminfo_nvm_server)
+allow $1 oeminfo_device:dir rw_dir_perms;
+allow $1 oeminfo_device:file { r_file_perms unlink };
+')

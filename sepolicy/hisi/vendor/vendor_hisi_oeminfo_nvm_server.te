@@ -2,3 +2,26 @@ type vendor_hisi_oeminfo_nvm_server, domain;
 type vendor_hisi_oeminfo_nvm_server_exec, exec_type, vendor_file_type, file_type;
 
 init_daemon_domain(vendor_hisi_oeminfo_nvm_server)
+
+allow vendor_hisi_oeminfo_nvm_server self:global_capability_class_set chown;
+allow vendor_hisi_oeminfo_nvm_server self:netlink_kobject_uevent_socket create_socket_perms_no_ioctl;
+
+allow vendor_hisi_oeminfo_nvm_server block_device:dir search;
+allow vendor_hisi_oeminfo_nvm_server oeminfo_block_device:blk_file rw_file_perms;
+allowxperm vendor_hisi_oeminfo_nvm_server oeminfo_block_device:blk_file ioctl BLKGETSIZE;
+allow vendor_hisi_oeminfo_nvm_server nve_device:chr_file rw_file_perms;
+
+# Shares data with its clients through /dev/oinv
+type_transition vendor_hisi_oeminfo_nvm_server device:dir oeminfo_device "oinv";
+allow vendor_hisi_oeminfo_nvm_server device:dir rw_dir_perms;
+allow vendor_hisi_oeminfo_nvm_server oeminfo_device:dir create_dir_perms;
+allow vendor_hisi_oeminfo_nvm_server oeminfo_device:file create_file_perms;
+
+# Creates its socket on its own
+type_transition vendor_hisi_oeminfo_nvm_server socket_device:sock_file oeminfo_nvm_socket "oeminfo_nvm";
+allow vendor_hisi_oeminfo_nvm_server socket_device:dir rw_dir_perms;
+allow vendor_hisi_oeminfo_nvm_server oeminfo_nvm_socket:sock_file create_file_perms;
+
+r_dir_file(vendor_hisi_oeminfo_nvm_server, sysfs_dm)
+
+set_prop(vendor_hisi_oeminfo_nvm_server, vendor_hisecd_prop)
