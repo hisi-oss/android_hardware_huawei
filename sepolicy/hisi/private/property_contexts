@@ -1,0 +1,18 @@
+# Audio
+persist.kirin.media.                u:object_r:hisi_config_prop:s0
+
+# Bluetooth
+ro.connectivity.                    u:object_r:hisi_config_prop:s0
+
+# Radio
+persist.radio.dualltecap            u:object_r:hisi_config_prop:s0 exact string
+ro.config.dsds_mode                 u:object_r:hisi_config_prop:s0 exact string
+ro.config.fast_switch_simslot       u:object_r:hisi_config_prop:s0 exact string
+ro.config.full_network_support      u:object_r:hisi_config_prop:s0 exact string
+ro.config.hisi_cdma_supported       u:object_r:hisi_config_prop:s0 exact string
+ro.config.hw_dsdspowerup            u:object_r:hisi_config_prop:s0 exact string
+ro.config.hw_volte_on               u:object_r:hisi_config_prop:s0 exact string
+ro.config.is_sup_cnap               u:object_r:hisi_config_prop:s0 exact string
+ro.config.support_wcdma_modem1      u:object_r:hisi_config_prop:s0 exact string
+ro.quick_broadcast_cardstatus       u:object_r:hisi_config_prop:s0 exact string
+sys.rilprops_ready                  u:object_r:hisi_config_prop:s0 exact bool

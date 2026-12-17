@@ -1,2 +1,55 @@
 genfscon sysfs /devices/virtual/graphics/fb0/lcd_color_temperature u:object_r:sysfs_livedisplay_tuneable:s0
 genfscon proc /bootup_keypoint u:object_r:proc_bootup_keypoint:s0
+
+# Bluetooth
+genfscon proc /bluetooth u:object_r:proc_bluetooth_writable:s0
+genfscon sysfs /devices/platform/bluetooth_power/rfkill/rfkill0/state u:object_r:sysfs_bluetooth_writable:s0
+
+# Camera
+genfscon sysfs /devices/platform/huawei,camcfgdev/video4linux/v4l-subdev0/torch u:object_r:sysfs_leds:s0
+genfscon sysfs /devices/virtual/camerafs u:object_r:sysfs_camera:s0
+
+# DDR
+genfscon proc /ddr_info u:object_r:proc_ddr_info:s0
+
+# Device tree
+genfscon sysfs /firmware/devicetree/base/audio_hw_config u:object_r:sysfs_devicetree:s0
+genfscon sysfs /firmware/devicetree/base/bcm_wifi u:object_r:sysfs_devicetree:s0
+genfscon sysfs /firmware/devicetree/base/fingerprint u:object_r:sysfs_devicetree:s0
+genfscon sysfs /firmware/devicetree/base/gps_power u:object_r:sysfs_devicetree:s0
+genfscon sysfs /firmware/devicetree/base/hisi,boardname u:object_r:sysfs_devicetree:s0
+genfscon sysfs /firmware/devicetree/base/hisi,camera u:object_r:sysfs_devicetree:s0
+genfscon sysfs /firmware/devicetree/base/nfc_exist u:object_r:sysfs_devicetree:s0
+genfscon sysfs /firmware/devicetree/base/smartpakit u:object_r:sysfs_devicetree:s0
+
+# GNSS
+genfscon proc /gps u:object_r:proc_gps:s0
+
+# Graphics
+genfscon proc /gpu_memory u:object_r:proc_memtrack:s0
+genfscon proc /memtrack u:object_r:proc_memtrack:s0
+genfscon sysfs /devices/virtual/graphics u:object_r:sysfs_graphics:s0
+
+# Health
+genfscon sysfs /devices/virtual/hw_power u:object_r:sysfs_hw_power:s0
+
+# Hisi boot
+genfscon proc /balong/stats/boot_time u:object_r:proc_hisi_boot:s0
+genfscon proc /data-ready u:object_r:proc_hisi_boot:s0
+
+# Ir
+genfscon sysfs /devices/virtual/irda u:object_r:sysfs_irda:s0
+
+# Radio
+genfscon proc /modemstatus u:object_r:proc_modem:s0
+genfscon sysfs /devices/platform/balong_power u:object_r:sysfs_modem:s0
+genfscon sysfs /kernel/sim u:object_r:sysfs_sim:s0
+
+# Sensors
+genfscon sysfs /class/sensors u:object_r:sysfs_sensors:s0
+genfscon sysfs /devices/platform/huawei_sensor u:object_r:sysfs_sensors:s0
+genfscon sysfs /devices/virtual/sensors u:object_r:sysfs_sensors:s0
+
+# Thermal
+genfscon sysfs /class/thermal u:object_r:sysfs_thermal:s0
+genfscon sysfs /devices/virtual/thermal u:object_r:sysfs_thermal:s0

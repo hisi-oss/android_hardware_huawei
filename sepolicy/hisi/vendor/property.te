@@ -1,0 +1,11 @@
+# GNSS
+vendor_internal_prop(vendor_gpsd_ctl_prop)
+
+# Hisecd
+vendor_internal_prop(vendor_hisecd_prop)
+
+# Hisi init
+vendor_internal_prop(vendor_hisi_init_prop)
+
+# Radio
+vendor_internal_prop(vendor_radio_prop)

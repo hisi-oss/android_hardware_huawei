@@ -1,2 +1,36 @@
+# Block devices
+type dfx_block_device, dev_type;
+type hisee_block_device, dev_type;
+type isp_block_device, dev_type;
+type modem_block_device, dev_type;
+type nve_block_device, dev_type;
+type oeminfo_block_device, dev_type;
+type sec_storage_block_device, dev_type;
+type splash2_block_device, dev_type;
+
+# Audio
+type hifi_misc_device, dev_type;
+
+# DSM
+type dsm_device, dev_type;
+
+# Fingerprint
+type fingerprint_device, dev_type;
+
+# Logging
+type hwlog_device, dev_type;
+
+# NVE
+type nve_device, dev_type;
+
+# OEM info
+type oeminfo_device, dev_type;
+
+# Perf
+type qos_device, dev_type;
+
+# RPMB
+type rpmb_device, dev_type;
+
 # TEE
 type teecd_device, dev_type;

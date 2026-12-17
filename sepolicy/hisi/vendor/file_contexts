@@ -106,11 +106,13 @@
 /modem_om(/.*)?                                 u:object_r:modem_file:s0
 /modemnvm_img(/.*)?                             u:object_r:modem_file:s0
 /mnvm2:0(/.*)?                                  u:object_r:modem_file:s0
+/mnt/modem                                      u:object_r:modem_file:s0
 /mnt/modem/mnvm2:0(/.*)?                        u:object_r:modem_file:s0
 /mnt/modem/modem_secure(/.*)?                   u:object_r:modem_file:s0
 /mnt/hisee_fs(/.*)?                             u:object_r:hisee_data_file:s0
 /splash2(/.*)?                                  u:object_r:splash2_data_file:s0
 /vendor/modem/modem_fw(/.*)?                    u:object_r:modem_vendor_file:s0
+/odm/hw_odm/[^/]+/ncfg(/.*)?                    u:object_r:modem_vendor_file:s0
 
 # TEE
 /sec_storage(/.*)?                              u:object_r:teecd_data_file:s0
@@ -142,3 +144,92 @@
 
 # LiveDisplay
 /vendor/bin/hw/vendor\.lineage\.livedisplay-service\.hisi u:object_r:hal_lineage_livedisplay_sysfs_exec:s0
+
+# Audio
+/dev/ana_hs(_core)?                             u:object_r:audio_device:s0
+/dev/deviceboxID                                u:object_r:audio_device:s0
+/dev/dig_hs_power                               u:object_r:audio_device:s0
+/dev/hi6402_hifi_misc                           u:object_r:hifi_misc_device:s0
+/dev/hifi_misc                                  u:object_r:audio_device:s0
+/dev/smartpakit                                 u:object_r:audio_device:s0
+/dev/soundtrigger_.*                            u:object_r:audio_device:s0
+/dev/voice_proxy_.*                             u:object_r:audio_device:s0
+
+# Bluetooth
+/data/vendor/bluedroid(/.*)?                    u:object_r:bluetooth_vendor_data_file:s0
+
+# Camera
+/data/vendor/camera(/.*)?                       u:object_r:camera_vendor_data_file:s0
+/dev/dev-ivp                                    u:object_r:camera_device:s0
+/dev/hisi-fd                                    u:object_r:camera_device:s0
+/dev/hicam_buf                                  u:object_r:camera_device:s0
+/dev/ivp-ipc                                    u:object_r:camera_device:s0
+/dev/media[0-9]+                                u:object_r:camera_device:s0
+/dev/v4l-subdev[0-9]+                           u:object_r:camera_device:s0
+
+# DRM
+/data/vendor/mediadrm(/.*)?                     u:object_r:mediadrm_vendor_data_file:s0
+
+# DSM
+/dev/dsm                                        u:object_r:dsm_device:s0
+
+# Fingerprint
+/data/vendor/fingerprint(/.*)?                  u:object_r:fingerprint_vendor_data_file:s0
+/data/vendor/log/fingerprint(/.*)?              u:object_r:fingerprint_vendor_data_file:s0
+/dev/fingerprint                                u:object_r:fingerprint_device:s0
+/dev/fingerprinthub(_ud)?                       u:object_r:fingerprint_device:s0
+
+# GNSS
+/data/vendor/gps(/.*)?                          u:object_r:gps_vendor_data_file:s0
+/dev/appvcom9                                   u:object_r:gnss_device:s0
+/dev/socket/gps                                 u:object_r:gps_socket:s0
+
+# Graphics
+/dev/mali0                                      u:object_r:gpu_device:s0
+/vendor/lib(64)?/hw/gralloc\.kirin970\.so       u:object_r:same_process_hal_file:s0
+/vendor/lib(64)?/libc_secshared\.so             u:object_r:same_process_hal_file:s0
+
+# Media
+/dev/dev_jpu                                    u:object_r:video_device:s0
+/dev/hi_vdec                                    u:object_r:video_device:s0
+/dev/hi_venc                                    u:object_r:video_device:s0
+
+# Logging
+/dev/hwlog_.*                                   u:object_r:hwlog_device:s0
+
+# NFC
+/data/vendor/nfc(/.*)?                          u:object_r:nfc_vendor_data_file:s0
+
+# NVE
+/dev/nve0                                       u:object_r:nve_device:s0
+
+# OEM info
+/dev/oinv(/.*)?                                 u:object_r:oeminfo_device:s0
+/dev/socket/hisecd                              u:object_r:hisecd_socket:s0
+/dev/socket/oeminfo_nvm                         u:object_r:oeminfo_nvm_socket:s0
+
+# Perf
+/dev/acpuddr_link_governor_level                u:object_r:qos_device:s0
+/dev/memory_latency                             u:object_r:qos_device:s0
+/dev/memory_throughput(_up_threshold)?          u:object_r:qos_device:s0
+
+# Radio
+/dev/appvcom.*                                  u:object_r:radio_device:s0
+/dev/madapt                                     u:object_r:radio_device:s0
+
+# RPMB
+/dev/0:0:0:49476                                u:object_r:rpmb_device:s0
+
+# Secure element
+/dev/appvcom18                                  u:object_r:secure_element_device:s0
+/dev/appvcom34                                  u:object_r:secure_element_device:s0
+
+# Sensors
+/dev/motionhub                                  u:object_r:sensors_device:s0
+/dev/sensorhub                                  u:object_r:sensors_device:s0
+
+# Swap
+/dev/block/zram[0-9]+                           u:object_r:swap_block_device:s0
+
+# Wi-Fi
+/data/vendor/wifi(/.*)?                         u:object_r:wifi_vendor_data_file:s0

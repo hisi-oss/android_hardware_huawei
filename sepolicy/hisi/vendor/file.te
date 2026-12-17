@@ -4,8 +4,40 @@ type modem_vendor_file, file_type, vendor_file_type;
 type hisee_data_file, file_type;
 type splash2_data_file, file_type;
 
+# Data files
+type bluetooth_vendor_data_file, file_type, data_file_type;
+type camera_vendor_data_file, file_type, data_file_type;
+type gps_vendor_data_file, file_type, data_file_type;
+type mediadrm_vendor_data_file, file_type, data_file_type;
+type nfc_vendor_data_file, file_type, data_file_type;
+type wifi_vendor_data_file, file_type, data_file_type;
+
 # TEE
 type vendor_teecd_data_file, file_type, data_file_type;
 
-# Boot keypoint
+# Proc
 type proc_bootup_keypoint, fs_type, proc_type;
+type proc_ddr_info, fs_type, proc_type;
+type proc_gps, fs_type, proc_type;
+type proc_hisi_boot, fs_type, proc_type;
+type proc_memtrack, fs_type, proc_type;
+type proc_modem, fs_type, proc_type;
+
+# Sockets
+type gps_socket, file_type;
+type hisecd_socket, file_type;
+type oeminfo_nvm_socket, file_type;
+
+# Sysfs
+type sysfs_camera, fs_type, sysfs_type;
+type sysfs_ddr_devfreq, fs_type, sysfs_type;
+type sysfs_devicetree, fs_type, sysfs_type;
+type sysfs_fingerprint, fs_type, sysfs_type;
+type sysfs_graphics, fs_type, sysfs_type;
+type sysfs_hisee, fs_type, sysfs_type;
+type sysfs_hw_power, fs_type, sysfs_type;
+type sysfs_irda, fs_type, sysfs_type;
+type sysfs_modem, fs_type, sysfs_type;
+type sysfs_nfc, fs_type, sysfs_type;
+type sysfs_sensors, fs_type, sysfs_type;
+type sysfs_sim, fs_type, sysfs_type;

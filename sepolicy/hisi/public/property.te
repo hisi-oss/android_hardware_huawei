@@ -1,0 +1,2 @@
+# Huawei vendor configuration with legacy names read by the stock blobs
+system_vendor_config_prop(hisi_config_prop)

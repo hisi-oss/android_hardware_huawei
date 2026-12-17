@@ -1,0 +1,21 @@
+# GNSS
+ctl.start$vendor.gpsd_             u:object_r:vendor_gpsd_ctl_prop:s0
+ctl.start$vendor.lhd_              u:object_r:vendor_gpsd_ctl_prop:s0
+ctl.stop$vendor.gpsd_              u:object_r:vendor_gpsd_ctl_prop:s0
+ctl.stop$vendor.lhd_               u:object_r:vendor_gpsd_ctl_prop:s0
+
+# Hisecd
+persist.vendor.hisecd.              u:object_r:vendor_hisecd_prop:s0
+ro.vendor.hisecd.                   u:object_r:vendor_hisecd_prop:s0
+
+# Hisi init
+vendor.conn_macs.ready              u:object_r:vendor_hisi_init_prop:s0 exact bool
+
+# Radio
+odm.gsm.                            u:object_r:vendor_radio_prop:s0
+odm.hw_mc.                          u:object_r:vendor_radio_prop:s0
+odm.ril.                            u:object_r:vendor_radio_prop:s0
+odm.rild.                           u:object_r:vendor_radio_prop:s0
+persist.odm.cur_                    u:object_r:vendor_radio_prop:s0
+persist.odm.old_                    u:object_r:vendor_radio_prop:s0
+persist.odm.radio.                  u:object_r:vendor_radio_prop:s0
