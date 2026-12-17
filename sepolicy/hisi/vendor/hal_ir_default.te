@@ -1,0 +1,8 @@
+hal_client_domain(hal_ir_default, hal_audio)
+
+
+# libAudioIrAccess drives the IR LED through the codec
+allow hal_ir_default hifi_misc_device:chr_file rw_file_perms;
+
+r_dir_file(hal_ir_default, sysfs_devicetree)
+r_dir_file(hal_ir_default, sysfs_irda)

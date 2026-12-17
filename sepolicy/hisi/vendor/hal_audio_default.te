@@ -1,0 +1,10 @@
+hisi_oeminfo_client(hal_audio_default)
+
+allow hal_audio_default hifi_misc_device:chr_file rw_file_perms;
+
+allow hal_audio_default self:netlink_kobject_uevent_socket create_socket_perms_no_ioctl;
+
+r_dir_file(hal_audio_default, sysfs_batteryinfo)
+r_dir_file(hal_audio_default, sysfs_devicetree)
+
+get_prop(hal_audio_default, hisi_config_prop)
