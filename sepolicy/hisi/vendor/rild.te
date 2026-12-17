@@ -1,0 +1,12 @@
+allow rild proc_modem:file rw_file_perms;
+allow rild proc_net:file w_file_perms;
+
+allow rild sysfs_camera:dir search;
+allow rild sysfs_camera:file w_file_perms;
+allow rild sysfs_modem:dir search;
+allow rild sysfs_modem:file rw_file_perms;
+allow rild sysfs_sim:dir search;
+allow rild sysfs_sim:file w_file_perms;
+
+get_prop(rild, hisi_config_prop)
+set_prop(rild, vendor_radio_prop)
