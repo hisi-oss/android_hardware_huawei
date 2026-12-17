@@ -3,15 +3,16 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#define LOG_TAG "hisi_connectivity"
+#define LOG_TAG "libinit_connectivity"
 
-#include "include/hisi_connectivity.h"
-#include "include/hisi_utils.h"
+#include <libinit_connectivity.h>
+#include <libinit_utils.h>
 
 #include <android-base/file.h>
 #include <android-base/logging.h>
 #include <android-base/strings.h>
 
+#include <sys/system_properties.h>
 #include <unistd.h>
 #include <algorithm>
 #include <fstream>
@@ -28,6 +29,7 @@ constexpr const char* kPropRilReady = "sys.rilprops_ready";
 
 // clang-format off
 constexpr const char* kDenylistedProperties[] = {
+    "ro.odm.config.modem_number",  // Set per SKU by init.hisi.odm.rc
     "ro.telephony.default_network"
 };
 
@@ -55,6 +57,15 @@ std::string ReadProductId() {
     return prid;
 }
 
+static void SetPhoneProperty(const std::string& prop, const std::string& value) {
+    // Read-only properties that are already set take precedence
+    if (android::base::StartsWith(prop, "ro.") && __system_property_find(prop.c_str()) != nullptr) {
+        return;
+    }
+
+    property_override(prop, value);
+}
+
 static int SetPhoneProperties(std::string prid, std::string propFile) {
     int ret = -1;
     std::string line;
@@ -71,7 +82,7 @@ static int SetPhoneProperties(std::string prid, std::string propFile) {
                     if (std::find(std::begin(kDenylistedProperties),
                                   std::end(kDenylistedProperties),
                                   parts.at(0)) == std::end(kDenylistedProperties)) {
-                        set_property(parts.at(0), parts.at(1));
+                        SetPhoneProperty(parts.at(0), parts.at(1));
                     }
                 }
             }
@@ -90,7 +101,7 @@ static int LoadPhoneProperties() {
             if ((ret = SetPhoneProperties(productId, path)) == 0) {
                 LOG(INFO) << "Successfully loaded phone properties ( " << path << ") for "
                           << productId;
-                set_property(kPropRilReady, "1");
+                property_override(kPropRilReady, "1");
                 return ret;
             }
         }
@@ -112,7 +123,7 @@ static int LoadChipProperties() {
     }
 
     // Set the property, so that the init scripts can be included conditionally.
-    set_property(kPropChipType, chip_type);
+    property_override(kPropChipType, chip_type);
 
     // This is the subchip type, and it may be different depending on the hardware
     // revision. In our case, we can have either hi11xx or bcm43xx.
@@ -131,12 +142,12 @@ static int LoadChipProperties() {
     }
 
     // Set the property, so that the init scripts can be included conditionally.
-    set_property(kPropSubChipType, chip_type);
+    property_override(kPropSubChipType, chip_type);
 
     return 0;
 }
 
-void load_hisi_connectivity() {
+void load_connectivity() {
     if (LoadChipProperties() < 0) LOG(WARNING) << "Unable to load chip properties";
 
     if (LoadPhoneProperties() < 0) LOG(WARNING) << "Unable to load phone properties";
