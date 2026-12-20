@@ -113,6 +113,38 @@ static void fixGsmSignalStrength(const void* response, size_t responselen) {
     }
 }
 
+// Huawei's extended payload carries WCDMA as signalStrength, bitErrorRate,
+// RSCP and Ec/Io right after GSM, the latter two in dBm and dB and without
+// the RSSI. The HAL expects ASU, so the framework drops them as invalid.
+static void fixWcdmaSignalStrength(const void* response, size_t responselen) {
+    struct HwWcdmaSignalStrength {
+        int signalStrength;
+        int bitErrorRate;
+        int rscp;
+        int ecio;
+    };
+    // GSM signalStrength, bitErrorRate and timingAdvance come first
+    constexpr size_t kOffset = 3 * sizeof(int);
+    constexpr size_t kHwSignalStrengthSize = 104;
+
+    if (responselen != kHwSignalStrengthSize) return;
+    auto wcdma = (HwWcdmaSignalStrength*)((char*)response + kOffset);
+
+    bool validRscp = wcdma->rscp >= -120 && wcdma->rscp <= -24;
+    bool validEcio = wcdma->ecio >= -24 && wcdma->ecio <= 0;
+
+    // There is no RSSI, which the framework uses by default, but it can be
+    // derived as Ec/Io is RSCP over RSSI
+    if ((wcdma->signalStrength == -1 || wcdma->signalStrength == 99) && validRscp && validEcio) {
+        int asu = (wcdma->rscp - wcdma->ecio + 113) / 2;
+        wcdma->signalStrength = asu < 0 ? 0 : asu > 31 ? 31 : asu;
+    }
+    if (validRscp) wcdma->rscp += 120;
+    if (validEcio) wcdma->ecio = wcdma->ecio * 2 + 49;
+    if (wcdma->signalStrength == -1) wcdma->signalStrength = 99;
+    if (wcdma->bitErrorRate == -1) wcdma->bitErrorRate = 99;
+}
+
 extern "C" char* requestToString(int request) {
     auto orig_RIL_requestToString = reinterpret_cast<char* (*)(int)>(dlsym(RTLD_NEXT, __func__));
     return orig_RIL_requestToString(request);
@@ -140,6 +172,7 @@ extern "C" void RIL_onRequestComplete(RIL_Token t, RIL_Errno e, void* response,
                         fixSignalStrength(response);
                     }
                     fixGsmSignalStrength(response, responselen);
+                    fixWcdmaSignalStrength(response, responselen);
                 }
                 break;
             case RIL_REQUEST_QUERY_AVAILABLE_NETWORKS:
@@ -189,6 +222,7 @@ extern "C" void RIL_onUnsolicitedResponse(int unsolResponse, const void* data, s
                 fixSignalStrength(data);
             }
             fixGsmSignalStrength(data, datalen);
+            fixWcdmaSignalStrength(data, datalen);
             break;
     }
 
