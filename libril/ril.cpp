@@ -198,6 +198,11 @@ extern "C" void RIL_onRequestComplete(RIL_Token t, RIL_Errno e, void* response,
                     requestInfo->cancelled = 1;
                 }
                 break;
+            case RIL_REQUEST_RADIO_POWER:
+                if (onRadioPowerComplete(requestInfo->token)) {
+                    requestInfo->cancelled = 1;
+                }
+                break;
         }
     }
 
@@ -228,4 +233,8 @@ extern "C" void RIL_onUnsolicitedResponse(int unsolResponse, const void* data, s
 
 do_not_handle:
     orig_RIL_onUnsolicitedResponse(unsolResponse, data, datalen, modemid);
+
+    if (unsolResponse == RIL_UNSOL_RESPONSE_SIM_STATUS_CHANGED) {
+        onSimStatusChanged(modemid);
+    }
 }

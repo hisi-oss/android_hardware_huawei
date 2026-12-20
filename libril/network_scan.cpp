@@ -46,6 +46,7 @@ class RadioImpl {
                                    const hidl_vec<hidl_string>& dnses);
     Return<void> deactivateDataCall_1_2(int32_t serial, int32_t cid,
                                         V1_2::DataRequestReason reason);
+    Return<void> setRadioPower(int32_t serial, bool on);
 };
 
 namespace {
@@ -59,6 +60,12 @@ constexpr int kMaxSlots = 4;
 constexpr int32_t kQuerySerialBase = 0x7fff0000;
 constexpr int32_t kDeactivateSerialBase = 0x7fff0010;
 constexpr int32_t kDataCallListSerialBase = 0x7fff0020;
+constexpr int32_t kRadioPowerSerialBase = 0x7fff0030;
+
+// RIL_RadioFunctions layout, onStateRequest takes the slot with multi SIM.
+// Huawei's libril only exports a pointer to the vendor RIL's functions.
+constexpr size_t kOnStateRequestOffset = 0x10;
+constexpr int RADIO_STATE_OFF = 0;
 
 // Hand a held back data call setup to the vendor RIL after this time even if
 // the search is still running, well before the framework gives up on it
@@ -101,7 +108,14 @@ struct DataState {
     std::optional<HeldSetup> held;
 };
 
+struct PowerState {
+    RadioImpl* radio;
+    // Last radio power the framework asked for
+    bool on;
+};
+
 std::mutex gLock;
+PowerState gPower[kMaxSlots];
 std::condition_variable gHoldCond;
 ScanState gScans[kMaxSlots];
 DataState gData[kMaxSlots] = {
@@ -152,6 +166,14 @@ SetupDataCallFn origSetupDataCall() {
 DeactivateDataCallFn origDeactivateDataCall() {
     static auto fn = lookupNext<DeactivateDataCallFn>(
             "_ZN9RadioImpl22deactivateDataCall_1_2EiiN7android8hardware5radio4V1_217DataRequestReasonE");
+    return fn;
+}
+
+using SetRadioPowerFn = Return<void> (*)(RadioImpl*, int32_t, bool);
+using StateRequestFn = int (*)(int slotId);
+
+SetRadioPowerFn origSetRadioPower() {
+    static auto fn = lookupNext<SetRadioPowerFn>("_ZN9RadioImpl13setRadioPowerEib");
     return fn;
 }
 
@@ -506,6 +528,54 @@ Return<void> RadioImpl::deactivateDataCall_1_2(int32_t serial, int32_t cid,
     }
 
     return origDeactivateDataCall()(this, serial, cid, reason);
+}
+
+Return<void> RadioImpl::setRadioPower(int32_t serial, bool on) {
+    int slotId = slotIdOf(this);
+
+    if (slotId >= 0 && slotId < kMaxSlots) {
+        std::lock_guard<std::mutex> lock(gLock);
+        gPower[slotId] = {this, on};
+    }
+
+    return origSetRadioPower()(this, serial, on);
+}
+
+// The vendor RIL accepts powering up the modem of an empty slot without
+// doing so, and doesn't report its radio state once a SIM gets inserted.
+// The framework thus never asks again, so repeat its last request.
+void onSimStatusChanged(int slotId) {
+    if (slotId < 0 || slotId >= kMaxSlots) {
+        return;
+    }
+
+    RadioImpl* radio;
+    {
+        std::lock_guard<std::mutex> lock(gLock);
+        if (!gPower[slotId].on) {
+            return;
+        }
+        radio = gPower[slotId].radio;
+    }
+
+    static auto vendorFunctions = lookup<uint8_t**>("s_vendorFunctions");
+    if (!vendorFunctions || !*vendorFunctions) {
+        return;
+    }
+    auto onStateRequest =
+            *reinterpret_cast<StateRequestFn*>(*vendorFunctions + kOnStateRequestOffset);
+    if (!onStateRequest || onStateRequest(slotId) != RADIO_STATE_OFF) {
+        return;
+    }
+
+    ALOGI("%s: slot %d: radio is off, powering it up again", __func__, slotId);
+    std::thread([radio, slotId] {
+        origSetRadioPower()(radio, kRadioPowerSerialBase + slotId, true);
+    }).detach();
+}
+
+bool onRadioPowerComplete(int32_t token) {
+    return ownSlot(token, kRadioPowerSerialBase) >= 0;
 }
 
 void onSetupDataCallComplete(int32_t token, bool success, int32_t cid) {

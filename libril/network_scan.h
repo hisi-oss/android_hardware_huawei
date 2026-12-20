@@ -18,3 +18,8 @@ bool onNetworkScanQueryComplete(int32_t token, int e, void* response, size_t res
 void onSetupDataCallComplete(int32_t token, bool success, int32_t cid);
 bool onDeactivateDataCallComplete(int32_t token, int e);
 bool onDataCallListComplete(int32_t token, int e, void* response, size_t responselen);
+
+// Power a slot's modem back up after a SIM got inserted, if the framework
+// wants it on. onRadioPowerComplete returns true for our own request.
+void onSimStatusChanged(int slotId);
+bool onRadioPowerComplete(int32_t token);
