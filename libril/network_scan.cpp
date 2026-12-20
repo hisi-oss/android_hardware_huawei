@@ -446,9 +446,12 @@ Return<void> RadioImpl::startNetworkScan_1_4(int32_t serial, const V1_2::Network
     respond("_ZN5radio24startNetworkScanResponseEiii9RIL_ErrnoPvm", slotId, serial,
             RIL_E_SUCCESS);
 
+    // A search that got stopped may still be running, take data down again
+    // for it as well
+    pauseData(this, slotId);
+
     // RadioImpl derives from IRadio only, so this is the same object
     if (dispatch) {
-        pauseData(this, slotId);
         reinterpret_cast<V1_0::IRadio*>(this)->getAvailableNetworks(kQuerySerialBase + slotId);
     }
 
@@ -456,13 +459,17 @@ Return<void> RadioImpl::startNetworkScan_1_4(int32_t serial, const V1_2::Network
 }
 
 // The vendor RIL doesn't know RIL_REQUEST_STOP_NETWORK_SCAN either; the
-// running search can't be aborted, so just drop its result.
+// running search can't be aborted, so just drop its result. Data works
+// alongside the search, so bring it back right away like stock EMUI does.
 Return<void> RadioImpl::stopNetworkScan(int32_t serial) {
     int slotId = slotIdOf(this);
 
     if (slotId >= 0 && slotId < kMaxSlots) {
-        std::lock_guard<std::mutex> lock(gLock);
-        gScans[slotId].stopped = true;
+        {
+            std::lock_guard<std::mutex> lock(gLock);
+            gScans[slotId].stopped = true;
+        }
+        resumeData(slotId);
     }
 
     respond("_ZN5radio23stopNetworkScanResponseEiii9RIL_ErrnoPvm", slotId, serial, RIL_E_SUCCESS);
