@@ -7,6 +7,7 @@ cc_library_shared {
     name: "libril_shim",
     vendor: true,
     srcs: [
+        "ims.c",
         "network_scan.cpp",
         "radio_indication.cpp",
         "radio_response.cpp",

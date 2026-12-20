@@ -1,10 +1,12 @@
 #include <dlfcn.h>
+#include <stdlib.h>
 
 #define RIL_SHLIB
 
 #include <log/log.h>
 #include <telephony/ril.h>
 
+#include "ims.h"
 #include "network_scan.h"
 
 typedef struct {
@@ -158,6 +160,14 @@ extern "C" void RIL_onRequestComplete(RIL_Token t, RIL_Errno e, void* response,
 
     RequestInfo* requestInfo = (RequestInfo*)t;
     int request = (requestInfo && requestInfo->pCI) ? requestInfo->pCI->requestNumber : -1;
+    void* pcscfBufs = nullptr;
+    void* withPcscf = nullptr;
+
+    if ((request == RIL_REQUEST_SETUP_DATA_CALL || request == RIL_REQUEST_DATA_CALL_LIST) &&
+        e == RIL_E_SUCCESS) {
+        withPcscf = imsAddPcscf(__builtin_return_address(0), response, responselen, &pcscfBufs);
+        if (withPcscf) response = withPcscf;
+    }
 
     if (!requestInfo) {
         ALOGV("%s: request info is NULL", __func__);
@@ -208,6 +218,8 @@ extern "C" void RIL_onRequestComplete(RIL_Token t, RIL_Errno e, void* response,
 
 do_not_handle:
     orig_RIL_onRequestComplete(t, e, response, responselen);
+    free(withPcscf);
+    free(pcscfBufs);
 }
 
 extern "C" void RIL_onUnsolicitedResponse(int unsolResponse, const void* data, size_t datalen,
@@ -216,12 +228,19 @@ extern "C" void RIL_onUnsolicitedResponse(int unsolResponse, const void* data, s
             reinterpret_cast<void (*)(int, const void*, size_t, RIL_SOCKET_ID)>(
                     dlsym(RTLD_NEXT, __func__));
 
+    void* pcscfBufs = nullptr;
+    void* withPcscf = nullptr;
+
     if (!data) {
         ALOGV("%s: data is NULL", __func__);
         goto do_not_handle;
     }
 
     switch (unsolResponse) {
+        case RIL_UNSOL_DATA_CALL_LIST_CHANGED:
+            withPcscf = imsAddPcscf(__builtin_return_address(0), data, datalen, &pcscfBufs);
+            if (withPcscf) data = withPcscf;
+            break;
         case RIL_UNSOL_SIGNAL_STRENGTH:
             if (datalen == sizeof(RIL_SignalStrength_v10)) {
                 fixSignalStrength(data);
@@ -233,6 +252,8 @@ extern "C" void RIL_onUnsolicitedResponse(int unsolResponse, const void* data, s
 
 do_not_handle:
     orig_RIL_onUnsolicitedResponse(unsolResponse, data, datalen, modemid);
+    free(withPcscf);
+    free(pcscfBufs);
 
     if (unsolResponse == RIL_UNSOL_RESPONSE_SIM_STATUS_CHANGED) {
         onSimStatusChanged(modemid);
